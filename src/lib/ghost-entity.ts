@@ -155,20 +155,20 @@ export class GhostEntity {
    */
   private async callAI(prompt: string, context: ResponseContext): Promise<string> {
     try {
-      // Try to use actual AI if available (browser environment with fetch)
-      if (typeof window !== 'undefined') {
-        // For now, we'll use a simple approach that could be extended
-        // In a real deployment, this would connect to an AI API endpoint
-        
-        // Fallback to enhanced mock responses for now
-        // TODO: Integrate with actual AI service (OpenAI, Anthropic, etc.)
+      // Try to use real AI service
+      const { aiService } = await import('./ai-service');
+      
+      if (aiService.hasApiKey()) {
+        // Use real AI!
+        return await aiService.generateResponse(prompt, context);
+      } else {
+        // Fallback to enhanced responses if no API key
+        console.warn('No AI API key configured. Using fallback responses.');
         return this.generateEnhancedResponse(context, prompt);
       }
-      
-      return this.generateEnhancedResponse(context, prompt);
     } catch (error) {
       console.error('AI call failed:', error);
-      return this.getFallbackResponse(context.mood);
+      return this.generateEnhancedResponse(context, prompt);
     }
   }
 

@@ -24,7 +24,7 @@ export class ScaryAudio {
 
     this.ambientSound.type = 'sine';
     this.ambientSound.frequency.setValueAtTime(40, this.audioContext.currentTime); // Very low frequency
-    this.ambientGain.gain.setValueAtTime(0.05, this.audioContext.currentTime); // Quiet
+    this.ambientGain.gain.setValueAtTime(0.08, this.audioContext.currentTime); // Louder
 
     this.ambientSound.connect(this.ambientGain);
     this.ambientGain.connect(this.audioContext.destination);
@@ -38,6 +38,103 @@ export class ScaryAudio {
     lfo.connect(lfoGain);
     lfoGain.connect(this.ambientSound.frequency);
     lfo.start();
+  }
+
+  /**
+   * Play continuous scary noise while ghost is typing
+   */
+  playTypingNoise(): { stop: () => void } {
+    if (!this.audioContext) return { stop: () => {} };
+
+    const now = this.audioContext.currentTime;
+    
+    // Create multiple layers of scary sounds
+    const oscillators: OscillatorNode[] = [];
+    const gains: GainNode[] = [];
+
+    // Layer 1: Deep rumble
+    const rumble = this.audioContext.createOscillator();
+    const rumbleGain = this.audioContext.createGain();
+    rumble.type = 'sine';
+    rumble.frequency.setValueAtTime(30, now);
+    rumble.frequency.linearRampToValueAtTime(35, now + 2);
+    rumbleGain.gain.setValueAtTime(0.15, now);
+    rumble.connect(rumbleGain);
+    rumbleGain.connect(this.audioContext.destination);
+    oscillators.push(rumble);
+    gains.push(rumbleGain);
+
+    // Layer 2: Eerie high-pitched whine
+    const whine = this.audioContext.createOscillator();
+    const whineGain = this.audioContext.createGain();
+    whine.type = 'sine';
+    whine.frequency.setValueAtTime(1200, now);
+    whine.frequency.linearRampToValueAtTime(1400, now + 1.5);
+    whine.frequency.linearRampToValueAtTime(1100, now + 3);
+    whineGain.gain.setValueAtTime(0.03, now);
+    whine.connect(whineGain);
+    whineGain.connect(this.audioContext.destination);
+    oscillators.push(whine);
+    gains.push(whineGain);
+
+    // Layer 3: Static/white noise
+    const bufferSize = this.audioContext.sampleRate * 0.5;
+    const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.05;
+    }
+    
+    const noise = this.audioContext.createBufferSource();
+    const noiseGain = this.audioContext.createGain();
+    const noiseFilter = this.audioContext.createBiquadFilter();
+    
+    noise.buffer = buffer;
+    noise.loop = true;
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(800, now);
+    noiseGain.gain.setValueAtTime(0.08, now);
+    
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(this.audioContext.destination);
+
+    // Layer 4: Random creepy tones
+    const creepy = this.audioContext.createOscillator();
+    const creepyGain = this.audioContext.createGain();
+    creepy.type = 'triangle';
+    creepy.frequency.setValueAtTime(666, now); // Spooky frequency
+    creepy.frequency.linearRampToValueAtTime(600, now + 1);
+    creepy.frequency.linearRampToValueAtTime(700, now + 2);
+    creepyGain.gain.setValueAtTime(0.04, now);
+    creepy.connect(creepyGain);
+    creepyGain.connect(this.audioContext.destination);
+    oscillators.push(creepy);
+    gains.push(creepyGain);
+
+    // Start all oscillators
+    oscillators.forEach(osc => osc.start(now));
+    noise.start(now);
+
+    // Return stop function
+    return {
+      stop: () => {
+        const stopTime = this.audioContext!.currentTime;
+        // Fade out
+        gains.forEach(gain => {
+          gain.gain.exponentialRampToValueAtTime(0.001, stopTime + 0.5);
+        });
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, stopTime + 0.5);
+        
+        // Stop after fade
+        setTimeout(() => {
+          oscillators.forEach(osc => {
+            try { osc.stop(); } catch (e) {}
+          });
+          try { noise.stop(); } catch (e) {}
+        }, 600);
+      }
+    };
   }
 
   /**

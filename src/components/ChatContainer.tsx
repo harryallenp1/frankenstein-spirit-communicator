@@ -6,6 +6,8 @@ import { MessageInput } from './MessageInput';
 import { MoodIndicator } from './MoodIndicator';
 import { HauntedBackground } from './HauntedBackground';
 import { ScreenEffects } from './ScreenEffects';
+import { Tutorial } from './Tutorial';
+import { ApiKeySetup } from './ApiKeySetup';
 import { useGhostChat } from '../hooks/useGhostChat';
 import { useMood } from '../hooks/useMood';
 import { useGlitch } from '../hooks/useGlitch';
@@ -18,6 +20,9 @@ export function ChatContainer() {
 
   return (
     <div className="relative flex flex-col h-screen w-screen overflow-hidden">
+      {/* Tutorial overlay */}
+      <Tutorial />
+      
       {/* Haunted animated background */}
       <HauntedBackground />
       
@@ -43,7 +48,8 @@ export function ChatContainer() {
                 "Commune with the supernatural... if you dare..."
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
+              <ApiKeySetup />
               <button
                 onClick={() => setVoiceEnabled(!voiceEnabled)}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${

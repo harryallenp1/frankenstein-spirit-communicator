@@ -10,6 +10,7 @@ import { Message } from '../lib/types';
 import { analyzeSentiment, containsQuestion } from '../utils/sentiment-analysis';
 import { getTimeOfDay } from '../utils/time-utils';
 import { scaryAudio } from '../utils/scary-audio';
+import { ghostVoice } from '../utils/voice';
 
 export function useGhostChat(voiceEnabled: boolean = true) {
   const { state, dispatch } = useAppState();
@@ -19,10 +20,16 @@ export function useGhostChat(voiceEnabled: boolean = true) {
   const entityRef = useRef<GhostEntity | null>(null);
   const moodEngineRef = useRef<MoodEngine | null>(null);
   const parserRef = useRef<CommandParser | null>(null);
+  const typingNoiseRef = useRef<{ stop: () => void } | null>(null);
 
   // Initialize on mount
   useEffect(() => {
     if (!memoryRef.current) {
+      // Initialize AI
+      import('../lib/init-ai').then(({ initializeAI }) => {
+        initializeAI();
+      });
+
       memoryRef.current = new GhostMemory();
       entityRef.current = new GhostEntity();
       moodEngineRef.current = new MoodEngine();
@@ -58,9 +65,9 @@ export function useGhostChat(voiceEnabled: boolean = true) {
       // Dispatch typing state
       dispatch({ type: 'SET_TYPING', payload: true });
 
-      // Play typing sound
+      // Start continuous scary noise while typing
       if (voiceEnabled) {
-        scaryAudio.playTypingSound();
+        typingNoiseRef.current = scaryAudio.playTypingNoise();
       }
 
       // Parse command
@@ -116,16 +123,27 @@ export function useGhostChat(voiceEnabled: boolean = true) {
       memoryRef.current.addMessage(ghostMessage);
       setMessages((prev) => [...prev, ghostMessage]);
 
+      // Stop typing noise
+      if (typingNoiseRef.current) {
+        typingNoiseRef.current.stop();
+        typingNoiseRef.current = null;
+      }
+
       // Update app state
       dispatch({
         type: 'RECEIVE_RESPONSE',
         payload: { content: responseContent, mood },
       });
 
-      // Play scary sound effect if audio is enabled
+      // Play scary sound effect and voice if audio is enabled
       if (voiceEnabled) {
         scaryAudio.playSoundEffect(mood);
         scaryAudio.setAmbientMood(mood);
+        
+        // Speak the response with scary voice
+        if (ghostVoice.isAvailable()) {
+          ghostVoice.speak(responseContent, mood);
+        }
       }
 
       // Persist to storage
@@ -133,12 +151,19 @@ export function useGhostChat(voiceEnabled: boolean = true) {
 
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      // Stop typing noise on error
+      if (typingNoiseRef.current) {
+        typingNoiseRef.current.stop();
+        typingNoiseRef.current = null;
+      }
+      
       dispatch({
         type: 'SET_ERROR',
         payload: 'The spirit grows distant... try again, mortal...',
       });
     }
-  }, [dispatch]);
+  }, [dispatch, voiceEnabled]);
 
   const clearHistory = useCallback(() => {
     if (memoryRef.current) {

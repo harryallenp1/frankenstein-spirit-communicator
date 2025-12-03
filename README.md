@@ -65,20 +65,25 @@ A **truly terrifying** haunted chat interface where you commune with a supernatu
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/frankenstein-spirit-communicator.git
+git clone https://github.com/harryallenp1/frankenstein-spirit-communicator.git
 cd frankenstein-spirit-communicator
 
 # Install dependencies
 npm install
 
-# Run development server
-npm run dev
+# Install Ollama (for AI responses)
+curl https://ollama.ai/install.sh | sh
+# Or download from https://ollama.ai
 
-# Build for production
-npm run build
+# Pull AI model
+ollama pull llama2
 
-# Run tests
-npm test
+# Start everything (Ollama + App)
+npm run start:all
+
+# Or run separately:
+# Terminal 1: ollama serve
+# Terminal 2: npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to start communicating with the spirit.

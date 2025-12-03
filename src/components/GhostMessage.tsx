@@ -66,11 +66,11 @@ export function GhostMessage({ message }: GhostMessageProps) {
   };
 
   return (
-    <div className="flex justify-start mb-6 animate-fade-in" role="article" aria-label="Ghost message">
-      <div className={`max-w-[85%] bg-black/70 backdrop-blur-sm rounded-2xl p-5 shadow-2xl border-2 ${getMoodBorder()}`}>
+    <div className="flex justify-start mb-6 animate-slide-in-left" role="article" aria-label="Ghost message">
+      <div className={`max-w-[85%] bg-black/70 backdrop-blur-sm rounded-2xl p-5 shadow-2xl border-2 ${getMoodBorder()} transition-all hover:shadow-3xl hover:scale-[1.02]`}>
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-mono flex items-center gap-2">
-            <span className={`${getMoodColor()} text-xl`}>{getMoodIcon()}</span>
+            <span className={`${getMoodColor()} text-xl animate-pulse-subtle`}>{getMoodIcon()}</span>
             <span className="text-gray-400 font-semibold">The Spirit</span>
           </span>
           <span className="text-xs text-gray-600 font-mono ml-2">

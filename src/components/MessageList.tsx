@@ -40,14 +40,15 @@ export function MessageList({ messages, isGhostTyping }: MessageListProps) {
       )}
       
       {isGhostTyping && (
-        <div className="flex justify-start mb-4">
-          <div className="max-w-[80%] bg-black/60 rounded-lg p-4 shadow-2xl border border-gray-800">
-            <div className="flex items-center gap-2">
-              <span className="text-gray-500 text-sm italic">The spirit speaks...</span>
+        <div className="flex justify-start mb-4 animate-slide-in-left">
+          <div className="max-w-[80%] bg-black/70 backdrop-blur-sm rounded-2xl p-5 shadow-2xl border-2 border-purple-900/50">
+            <div className="flex items-center gap-3">
+              <span className="text-purple-400 text-xl animate-pulse-subtle">👻</span>
+              <span className="text-gray-400 text-sm italic font-serif">The spirit speaks...</span>
               <div className="flex gap-1">
-                <span className="animate-pulse">.</span>
-                <span className="animate-pulse delay-100">.</span>
-                <span className="animate-pulse delay-200">.</span>
+                <span className="w-2 h-2 bg-purple-500 rounded-full animate-bounce"></span>
+                <span className="w-2 h-2 bg-purple-500 rounded-full animate-bounce animation-delay-100"></span>
+                <span className="w-2 h-2 bg-purple-500 rounded-full animate-bounce animation-delay-200"></span>
               </div>
             </div>
           </div>

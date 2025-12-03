@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "start:all": "./start.sh",
+    "start:ollama": "./start-ollama.sh"
   },
   "dependencies": {
     "next": "16.0.7",
